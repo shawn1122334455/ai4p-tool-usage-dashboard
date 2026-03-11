@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base target="_blank">
+    <title>AI4P Tool Usage Dashboard — Kay Streit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f7f8fa;
+            --surface: #ffffff;
+            --surface-hover: #fafbfc;
+            --text-primary: #1a1a2e;
+            --text-secondary: #5a6578;
+            --text-muted: #8c95a6;
+            --border: #e5e7eb;
+            --border-strong: #d1d5db;
+            --accent: #0064E0;
+            --green: #10b981;
+            --green-dark: #059669;
+            --green-bg: #ecfdf5;
+            --green-border: #a7f3d0;
+            --amber: #f59e0b;
+            --amber-dark: #d97706;
+            --amber-bg: #fffbeb;
+            --amber-border: #fde68a;
+            --red: #ef4444;
+            --red-dark: #dc2626;
+            --red-bg: #fef2f2;
+            --red-border: #fecaca;
+            --purple: #8b5cf6;
+            --teal: #0ea5e9;
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 2px 8px rgba(0,0,0,0.03);
+        }
+        body.dark-mode {
+            --bg: #0f1117; --surface: #1a1d27; --surface-hover: #22262f;
+            --text-primary: #e8eaf0; --text-secondary: #9ca3af; --text-muted: #6b7280;
+            --border: #2d3140; --border-strong: #3d4255;
+            --green: #34d399; --green-dark: #10b981; --green-bg: #0a2520; --green-border: #065f46;
+            --amber: #fbbf24; --amber-dark: #f59e0b; --amber-bg: #271e0a; --amber-border: #78350f;
+            --red: #f87171; --red-dark: #ef4444; --red-bg: #2a0f0f; --red-border: #7f1d1d;
+            --purple: #a78bfa; --teal: #38bdf8;
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.2), 0 2px 8px rgba(0,0,0,0.15);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text-primary); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+        .container { max-width: 1080px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+        .top-nav { display: flex; align-items: center; gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 1.5rem; width: fit-content; box-shadow: var(--card-shadow); }
+        .nav-tab { padding: 0.5rem 1.2rem; font-size: 0.88rem; font-weight: 500; color: var(--text-secondary); border-radius: 8px; cursor: pointer; border: none; background: transparent; font-family: inherit; }
+        .nav-tab.active { background: var(--text-primary); color: #fff; font-weight: 600; }
+        .nav-status { display: flex; align-items: center; gap: 0.35rem; padding: 0.5rem 1rem; font-size: 0.82rem; color: var(--green-dark); font-weight: 500; }
+        .nav-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+        .tags { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+        .tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary); }
+        .tag.green { border-color: var(--green-border); background: var(--green-bg); color: var(--green-dark); }
+        .tag.green::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+        .page-title { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.2rem; }
+        .page-subtitle { font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 2rem; }
+        .section-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem; }
+        .overview-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.75rem 2rem; box-shadow: var(--card-shadow); display: flex; align-items: center; gap: 2rem; margin-bottom: 2.5rem; }
+        .ring-gauge { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
+        .ring-gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .ring-track { fill: none; stroke: #f3f4f6; stroke-width: 8; }
+        .ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s ease-out; }
+        .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .ring-val { font-size: 1.5rem; font-weight: 800; line-height: 1; }
+        .ring-label { font-size: 0.65rem; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+        .overview-main { flex: 1; }
+        .overview-name { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.15rem; }
+        .overview-org { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem; }
+        .overview-stats { display: flex; gap: 2rem; }
+        .stat-val { font-size: 1.4rem; font-weight: 800; line-height: 1.2; }
+        .stat-val.green { color: var(--green); }
+        .stat-val.amber { color: var(--amber); }
+        .stat-val.red { color: var(--red); }
+        .stat-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 500; }
+        .overview-meta { flex-shrink: 0; text-align: right; border-left: 1px solid var(--border); padding-left: 2rem; font-size: 0.75rem; }
+        .meta-label { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-size: 0.65rem; }
+        .meta-value { color: var(--text-primary); font-weight: 600; margin-bottom: 0.75rem; }
+        .meta-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.8rem; }
+        .pdm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2.5rem; }
+        .pdm-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; box-shadow: var(--card-shadow); position: relative; overflow: hidden; }
+        .pdm-card::before { content: ''; position: absolute; top: 0; left: 12px; right: 12px; height: 4px; border-radius: 0 0 4px 4px; }
+        .pdm-card.status-red::before { background: var(--red); }
+        .pdm-card.status-green::before { background: var(--green); }
+        .pdm-card.status-amber::before { background: var(--amber); }
+        .pdm-name { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.2rem; }
+        .pdm-emp { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; }
+        .pdm-pct { font-size: 3rem; font-weight: 900; line-height: 1; margin-bottom: 0.75rem; letter-spacing: -0.03em; }
+        .pdm-pct.red { color: var(--red); } .pdm-pct.green { color: var(--green); } .pdm-pct.amber { color: var(--amber); }
+        .pdm-bar-track { width: 100%; height: 6px; border-radius: 3px; background: #f3f4f6; margin-bottom: 1rem; overflow: hidden; }
+        .pdm-bar-fill { height: 100%; border-radius: 3px; transition: width 1s ease-out 0.3s; }
+        .pdm-bar-fill.red { background: var(--red); } .pdm-bar-fill.green { background: var(--green); } .pdm-bar-fill.amber { background: var(--amber); }
+        .pdm-footer { display: flex; justify-content: space-between; align-items: center; }
+        .pdm-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.65rem; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+        .pdm-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+        .pdm-badge.red { background: var(--red-bg); color: var(--red-dark); } .pdm-badge.red::before { background: var(--red); }
+        .pdm-badge.green { background: var(--green-bg); color: var(--green-dark); } .pdm-badge.green::before { background: var(--green); }
+        .pdm-badge.amber { background: var(--amber-bg); color: var(--amber-dark); } .pdm-badge.amber::before { background: var(--amber); }
+        .pdm-target { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+        .context-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .context-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem 1.75rem; box-shadow: var(--card-shadow); border-left: 4px solid; }
+        .context-card.teal { border-left-color: var(--teal); } .context-card.purple { border-left-color: var(--purple); }
+        .context-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem; }
+        .context-val-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; }
+        .context-pct { font-size: 2.2rem; font-weight: 900; color: var(--green); letter-spacing: -0.03em; }
+        .context-badge-up { display: inline-flex; align-items: center; gap: 0.2rem; background: var(--green-bg); color: var(--green-dark); font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 6px; }
+        .context-suffix { font-size: 0.85rem; color: var(--text-secondary); margin-left: 0.3rem; }
+        .context-compare { font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.3rem; }
+        .context-compare .red-text { color: var(--red); font-weight: 700; }
+        .footer { text-align: center; padding-top: 1.5rem; border-top: 1px solid var(--border); margin-top: 1rem; font-size: 0.7rem; color: var(--text-muted); line-height: 1.8; }
+        .footer a { color: var(--text-muted); text-decoration: underline; }
+        @media (max-width: 768px) {
+            .overview-card { flex-direction: column; text-align: center; }
+            .overview-stats { justify-content: center; flex-wrap: wrap; }
+            .overview-meta { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 1rem; text-align: center; }
+            .pdm-grid { grid-template-columns: 1fr; }
+            .context-grid { grid-template-columns: 1fr; }
+        }
+        .viz-menu { position: fixed; top: 1rem; right: 1rem; z-index: 10000; font-family: inherit; }
+        .viz-menu-toggle { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .viz-menu-panel { position: absolute; top: calc(100% + 6px); right: 0; min-width: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); opacity: 0; transform: translateY(-4px) scale(0.97); pointer-events: none; transition: opacity 0.15s, transform 0.15s; }
+        .viz-menu.open .viz-menu-panel { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+        .viz-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: none; border-radius: 7px; background: transparent; color: var(--text-primary); font-size: 0.85rem; cursor: pointer; text-align: left; font-family: inherit; }
+        .viz-menu-item:hover { background: var(--surface-hover); }
+        .viz-menu-icon { width: 20px; text-align: center; font-size: 1rem; flex-shrink: 0; }
+        @media print { .viz-menu { display: none !important; } }
+    </style>
+</head>
+<body>
+<nav class="viz-menu" id="vizMenu"><button class="viz-menu-toggle" onclick="toggleMenu()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="5" x2="15" y2="5"/><line x1="3" y1="9" x2="15" y2="9"/><line x1="3" y1="13" x2="15" y2="13"/></svg></button><div class="viz-menu-panel" id="vizMenuPanel"><button onclick="toggleTheme()" class="viz-menu-item"><span class="viz-menu-icon" id="themeIcon">&#9684;</span><span id="themeLabel">Dark mode</span></button><button onclick="window.print()" class="viz-menu-item"><span class="viz-menu-icon">&#9114;</span><span>Print</span></button></div></nav>
+<div class="container">
+    <div class="top-nav"><button class="nav-tab active">Kay Streit</button><span class="nav-status">Refreshed today</span></div>
+    <div class="tags"><span class="tag">AI4P</span><span class="tag">CONTENT DESIGN</span><span class="tag green">LIVE DATA</span></div>
+    <h1 class="page-title">AI4P Tool Usage Dashboard</h1>
+    <p class="page-subtitle">Manager &amp; Recursive Reports &mdash; Kay Streit's Org</p>
+
+    <div class="section-label">ORG OVERVIEW</div>
+    <div class="overview-card">
+        <div class="ring-gauge"><svg viewBox="0 0 120 120"><circle class="ring-track" cx="60" cy="60" r="50"/><circle class="ring-fill" cx="60" cy="60" r="50" stroke="var(--amber)" stroke-dasharray="314.16" stroke-dashoffset="314.16" id="mainRing"/></svg><div class="ring-center"><div class="ring-val" style="color:var(--amber)" id="mainRingVal">0%</div><div class="ring-label">L4+/7</div></div></div>
+        <div class="overview-main">
+            <div class="overview-name">Kay Streit's Org</div>
+            <div class="overview-org">Ads &amp; Business Messaging Pillar &middot; ABM - Core Ads Growth</div>
+            <div class="overview-stats">
+                <div class="stat-item"><div class="stat-val">27</div><div class="stat-label">Total Employees</div></div>
+                <div class="stat-item"><div class="stat-val">3</div><div class="stat-label">PDMs Tracked</div></div>
+                <div class="stat-item"><div class="stat-val green">100%</div><div class="stat-label">Highest PDM</div></div>
+                <div class="stat-item"><div class="stat-val red">57%</div><div class="stat-label">Lowest PDM</div></div>
+            </div>
+        </div>
+        <div class="overview-meta">
+            <div class="meta-label">LAST UPDATED</div><div class="meta-value">Mar 11, 2026</div>
+            <div class="meta-label">UNIDASH DATA AS OF</div><div class="meta-value">Mar 8, 2026</div>
+            <a class="meta-link" href="https://www.internalfb.com/unidash/dashboard/ai_usage_at_meta/ai4p_by_pillar/overall_one_pager">View source in UniDash &#8599;</a>
+        </div>
+    </div>
+
+    <div class="section-label">PRODUCT DESIGN MANAGER BREAKDOWN</div>
+    <div class="pdm-grid">
+        <div class="pdm-card status-red">
+            <div class="pdm-name">Jacklyn Brown</div>
+            <div class="pdm-emp">7 recursive employees</div>
+            <div class="pdm-pct red">57%</div>
+            <div class="pdm-bar-track"><div class="pdm-bar-fill red" style="width:0%" data-width="57%"></div></div>
+            <div class="pdm-footer">
+                <span class="pdm-badge red">Needs Attention</span>
+                <span class="pdm-target">Target: 80%</span>
+            </div>
+        </div>
+        <div class="pdm-card status-green">
+            <div class="pdm-name">Jessica Nunez</div>
+            <div class="pdm-emp">7 recursive employees</div>
+            <div class="pdm-pct green">100%</div>
+            <div class="pdm-bar-track"><div class="pdm-bar-fill green" style="width:0%" data-width="100%"></div></div>
+            <div class="pdm-footer">
+                <span class="pdm-badge green">On Track</span>
+                <span class="pdm-target">Target: 80%</span>
+            </div>
+        </div>
+        <div class="pdm-card status-amber">
+            <div class="pdm-name">Pip Denne</div>
+            <div class="pdm-emp">8 recursive employees</div>
+            <div class="pdm-pct amber">75%</div>
+            <div class="pdm-bar-track"><div class="pdm-bar-fill amber" style="width:0%" data-width="75%"></div></div>
+            <div class="pdm-footer">
+                <span class="pdm-badge amber">Progressing</span>
+                <span class="pdm-target">Target: 80%</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-label">BROADER CONTEXT</div>
+    <div class="context-grid">
+        <div class="context-card teal">
+            <div class="context-label">COMPANY-WIDE TOPLINE</div>
+            <div class="context-val-row"><span class="context-pct">88%</span><span class="context-badge-up">&#9650; +2pp</span><span class="context-desc">L4+/7 across all functions</span></div>
+            <div class="context-compare">Kay's org is <span class="red-text">-10pp below</span> the company topline</div>
+        </div>
+        <div class="context-card purple">
+            <div class="context-label">CD FUNCTION &mdash; ALL META</div>
+            <div class="context-val-row"><span class="context-pct">85%</span><span class="context-suffix">L4+/7</span></div>
+            <div class="context-compare">Kay's org is <span class="red-text">-7pp below</span> CD avg</div>
+        </div>
+    </div>
+
+    <footer class="footer">Kay Streit &middot; March 11, 2026<br>Generated by /visualize claude skill</footer>
+</div>
+<script>
+function toggleMenu(){const m=document.getElementById('vizMenu');m.classList.toggle('open')}
+document.addEventListener('click',e=>{const m=document.getElementById('vizMenu');if(m&&!m.contains(e.target))m.classList.remove('open')});
+function toggleTheme(){const d=document.body.classList.toggle('dark-mode');localStorage.setItem('visualize-dark-mode',d);updateThemeLabel()}
+function updateThemeLabel(){const d=document.body.classList.contains('dark-mode');const i=document.getElementById('themeIcon');const l=document.getElementById('themeLabel');if(i)i.textContent=d?'\u2600':'\u25d4';if(l)l.textContent=d?'Light mode':'Dark mode'}
+if(localStorage.getItem('visualize-dark-mode')==='true')document.body.classList.add('dark-mode');
+updateThemeLabel();
+document.addEventListener('DOMContentLoaded',function(){var r=document.getElementById('mainRing'),v=document.getElementById('mainRingVal'),c=314.16,p=78;setTimeout(function(){r.style.strokeDashoffset=c-(c*p/100);var cur=0,s=p/30;var iv=setInterval(function(){cur+=s;if(cur>=p){cur=p;clearInterval(iv)}v.textContent=Math.round(cur)+'%'},25)},300);document.querySelectorAll('.pdm-bar-fill[data-width]').forEach(function(el){setTimeout(function(){el.style.width=el.getAttribute('data-width')},500)})});
+</script>
+</body>
+</html>
